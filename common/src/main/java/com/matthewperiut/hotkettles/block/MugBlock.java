@@ -86,8 +86,8 @@ public class MugBlock extends Block {
     }
 
     @Override
-    protected void spawnAfterBreak(BlockState state, ServerLevel world, BlockPos pos, ItemStack tool, boolean dropExperience) {
+    protected void spawnAfterBreak(BlockState state, ServerLevel world, BlockPos pos, ItemStack tool, boolean dropExperience, net.minecraft.world.entity.Entity breaker) {
         world.addFreshEntity(new ItemEntity(world, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, new ItemStack(drinkItem(state))));
-        super.spawnAfterBreak(state, world, pos, tool, dropExperience);
+        super.spawnAfterBreak(state, world, pos, tool, dropExperience, breaker);
     }
 }
