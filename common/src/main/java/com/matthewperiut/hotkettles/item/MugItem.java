@@ -3,7 +3,10 @@ package com.matthewperiut.hotkettles.item;
 import com.matthewperiut.hotkettles.block.KettleBlock;
 import com.matthewperiut.hotkettles.block.MugBlock;
 import com.matthewperiut.hotkettles.blockentity.KettleBlockEntity;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -16,7 +19,22 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
+import static com.matthewperiut.hotkettles.HotKettles.MOD_ID;
+
 public class MugItem extends BlockItem {
+    // not registered: a direct sound event is enough, sounds.json supplies the file
+    public static final SoundEvent DRINK_SOUND = SoundEvent.createVariableRangeEvent(Identifier.fromNamespaceAndPath(MOD_ID, "drink"));
+
+    /** The KettleBlock.KETTLE_TYPE this cup pours, or 0 if it can't be poured. */
+    public static int kettleType(Item i) {
+        return i == HotKettleItems.POISON ? 1
+                : i == HotKettleItems.CUP_OF_WATER || i == HotKettleItems.HOT_WATER ? 2
+                : i == HotKettleItems.CUP_OF_MILK || i == HotKettleItems.STEAMED_MILK ? 3
+                : i == HotKettleItems.BITTER_WATER || i == HotKettleItems.HOT_COCOA ? 4
+                : i == HotKettleItems.APPLE_CIDER || i == HotKettleItems.HOT_CIDER ? 5
+                : i == HotKettleItems.CUP_OF_LAVA ? 6
+                : i == HotKettleItems.ELIXIR ? 7 : 0;
+    }
 
     public MugItem(Block block, Properties settings) {
         super(block, settings);
@@ -65,6 +83,7 @@ public class MugItem extends BlockItem {
         if (!(world instanceof ServerLevel serverWorld)) {
             return;
         }
+        world.playSound(null, user.getX(), user.getY(), user.getZ(), DRINK_SOUND, SoundSource.PLAYERS, 1.0F, 1.0F);
         if (this == HotKettleItems.CUP_OF_LAVA) {
             user.lavaHurt();
         } else if (this == HotKettleItems.CUP_OF_MILK) {
@@ -94,31 +113,7 @@ public class MugItem extends BlockItem {
             if (context.getLevel().getBlockEntity(context.getClickedPos()) instanceof KettleBlockEntity kettle) {
                 if (!kettle.isFull()) {
                     Item i = context.getPlayer().getItemInHand(context.getHand()).getItem();
-                    // 0: empty
-                    // 1: poison
-                    // 2: water
-                    // 3: milk
-                    // 4: bitter
-                    // 5: apple
-                    // 6: lava
-
-                    if (i.equals(HotKettleItems.HOT_CIDER)) {
-                        i = HotKettleItems.APPLE_CIDER;
-                    } else if (i.equals(HotKettleItems.STEAMED_MILK)) {
-                        i = HotKettleItems.CUP_OF_MILK;
-                    } else if (i.equals(HotKettleItems.HOT_COCOA)) {
-                        i = HotKettleItems.BITTER_WATER;
-                    } else if (i.equals(HotKettleItems.HOT_WATER)) {
-                        i = HotKettleItems.CUP_OF_WATER;
-                    }
-
-                    int pouring = i == HotKettleItems.POISON ? 1
-                            : i == HotKettleItems.CUP_OF_WATER ? 2
-                            : i == HotKettleItems.CUP_OF_MILK ? 3
-                            : i == HotKettleItems.BITTER_WATER ? 4
-                            : i == HotKettleItems.APPLE_CIDER ? 5
-                            : i == HotKettleItems.CUP_OF_LAVA ? 6
-                            : i == HotKettleItems.ELIXIR ? 7 : 0;
+                    int pouring = kettleType(i);
 
                     boolean success = false;
                     BlockState kettleBlockState = context.getLevel().getBlockState(context.getClickedPos());
