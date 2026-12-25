@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "X": {
+      "item": "minecraft:milk_bucket"
+    },
+    "Y": {
+      "item": "minecraft:cocoa_beans"
+    },
+    "Z": {
+      "item": "minecraft:sugar"
+    },
+    "C": {
+      "item": "minecraft:egg"
+    },
+    "V": {
+      "item": "minecraft:wheat"
+    }
+  },
+  "pattern": [
+    "XYX",
+    "ZCZ",
+    "VVV"
+  ],
+  "result": {
+    "id": "hotkettles:chocolate_cake",
+    "count": 1
+  }
+}

@@ -72,6 +72,13 @@ public class HotKettlesNeoForge {
             RenderTypeRegistry.register(RenderLayer.getCutout(), HotKettleBlocks.DANDELION_TEA.get());
             RenderTypeRegistry.register(RenderLayer.getCutout(), HotKettleBlocks.ROSE_TEA.get());
             RenderTypeRegistry.register(RenderLayer.getCutout(), HotKettleBlocks.FAIRY_TEA.get());
+            RenderTypeRegistry.register(RenderLayer.getCutout(), HotKettleBlocks.ELIXIR.get());
+            RenderTypeRegistry.register(RenderLayer.getCutout(), HotKettleBlocks.ANGELIC_ELIXIR.get());
+            RenderTypeRegistry.register(RenderLayer.getCutout(), HotKettleBlocks.TOXIC_SLUDGE.get());
+            RenderTypeRegistry.register(RenderLayer.getCutout(), HotKettleBlocks.APPLE_CAKE.get());
+            RenderTypeRegistry.register(RenderLayer.getCutout(), HotKettleBlocks.CHOCOLATE_CAKE.get());
+            RenderTypeRegistry.register(RenderLayer.getCutout(), HotKettleBlocks.GOLDEN_CAKE.get());
+            RenderTypeRegistry.register(RenderLayer.getCutout(), HotKettleBlocks.POISON_CAKE.get());
         }
     }
 }

@@ -1,0 +1,7 @@
+{
+  "parent": "hotkettles:block/template_kettle_model",
+  "textures": {
+    "kettle": "hotkettles:block/elixir_kettle"
+  },
+  "render_type": "minecraft:cutout"
+}

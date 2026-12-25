@@ -71,4 +71,7 @@ public class HotKettleFoodComponents {
     public static void init() {
 
     }
+    public static final FoodComponent TOXIC_SLUDGE = (new FoodComponent.Builder()).nutrition(0).saturationModifier(1.F).alwaysEdible().build();
+    public static final FoodComponent ELIXIR = (new FoodComponent.Builder()).nutrition(0).saturationModifier(1.F).alwaysEdible().build();
+    public static final FoodComponent ANGELIC_ELIXIR = (new FoodComponent.Builder()).nutrition(0).saturationModifier(1.F).alwaysEdible().build();
 }
