@@ -4,7 +4,6 @@ import com.matthewperiut.hotkettles.blockentity.KettleBlockEntity;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.animal.cow.AbstractCow;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
@@ -17,6 +16,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.HitResult;
 
 public class EmptyMugItem extends BlockItem {
@@ -50,17 +50,20 @@ public class EmptyMugItem extends BlockItem {
 
     @Override
     public InteractionResult use(Level world, Player user, InteractionHand hand) {
-        return fillFromWater(world, user, hand) ? InteractionResult.SUCCESS : super.use(world, user, hand);
+        return milkCow(world, user, hand) || fillFromWater(world, user, hand) ? InteractionResult.SUCCESS : super.use(world, user, hand);
     }
 
-    @Override
-    public InteractionResult interactLivingEntity(ItemStack stack, Player user, LivingEntity entity, InteractionHand hand) {
-        if (entity instanceof AbstractCow && !entity.isBaby()) {
-            user.playSound(SoundEvents.COW_MILK, 1.0F, 1.0F);
-            user.setItemInHand(hand, ItemUtils.createFilledResult(user.getItemInHand(hand), user, new ItemStack(HotKettleItems.CUP_OF_MILK)));
-            return InteractionResult.SUCCESS;
+    // not interactLivingEntity: vanilla empties the hand after it once the last mug is used up, eating the milk
+    private boolean milkCow(Level world, Player user, InteractionHand hand) {
+        Vec3 eye = user.getEyePosition();
+        Vec3 reach = eye.add(user.getViewVector(1.0F).scale(3));
+        if (world.getEntitiesOfClass(AbstractCow.class, user.getBoundingBox().inflate(4),
+                cow -> !cow.isBaby() && cow.getBoundingBox().clip(eye, reach).isPresent()).isEmpty()) {
+            return false;
         }
-        return super.interactLivingEntity(stack, user, entity, hand);
+        user.playSound(SoundEvents.COW_MILK, 1.0F, 1.0F);
+        user.setItemInHand(hand, ItemUtils.createFilledResult(user.getItemInHand(hand), user, new ItemStack(HotKettleItems.CUP_OF_MILK)));
+        return true;
     }
 
     private boolean fillFromWater(Level world, Player user, InteractionHand hand) {
