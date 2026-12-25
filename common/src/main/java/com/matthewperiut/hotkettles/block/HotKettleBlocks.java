@@ -1,5 +1,7 @@
 package com.matthewperiut.hotkettles.block;
 
+import net.minecraft.block.AbstractBlock;
+import net.minecraft.block.piston.PistonBehavior;
 import dev.architectury.registry.registries.Registrar;
 import dev.architectury.registry.registries.RegistrySupplier;
 import net.minecraft.block.AbstractBlock;
@@ -45,7 +47,8 @@ public class HotKettleBlocks {
     }
 
     private static RegistrySupplier<Block> mug(String name, int light) {
-        return register(name, MugBlock::new, light > 0 ? small().luminance(state -> light) : small());
+        AbstractBlock.Settings mug = small().pistonBehavior(PistonBehavior.DESTROY);
+        return register(name, MugBlock::new, light > 0 ? mug.luminance(state -> light) : mug);
     }
 
     private static RegistrySupplier<Block> cake(String name, int heal, boolean extinguish) {

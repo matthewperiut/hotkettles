@@ -20,6 +20,7 @@ public class HotKettles {
         HotKettleComponents.init();
         HotKettleBlocks.init();
         HotKettleItems.init();
+        com.matthewperiut.hotkettles.recipe.PouringRecipe.init();
         HotKettleFoodComponents.init();
         HotKettleItemGroups.init();
     }
