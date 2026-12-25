@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "hotkettles:poison",
+    "minecraft:ink_sac",
+    "minecraft:bone_meal",
+    "minecraft:gunpowder"
+  ],
+  "result": {
+    "id": "hotkettles:toxic_sludge",
+    "count": 1
+  }
+}

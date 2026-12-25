@@ -1,0 +1,11 @@
+{
+  "parent": "minecraft:block/cake_slice6",
+  "textures": {
+    "particle": "hotkettles:block/chocolate_cake_side",
+    "bottom": "minecraft:block/cake_bottom",
+    "top": "hotkettles:block/chocolate_cake_top",
+    "side": "hotkettles:block/chocolate_cake_side",
+    "inside": "hotkettles:block/chocolate_cake_inside"
+  },
+  "render_type": "minecraft:cutout"
+}

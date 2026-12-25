@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "hotkettles:kettle",
+    "minecraft:milk_bucket"
+  ],
+  "result": {
+    "id": "hotkettles:milk_kettle",
+    "count": 1
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "hotkettles:kettle",
+    "minecraft:water_bucket",
+    "minecraft:cocoa_beans"
+  ],
+  "result": {
+    "id": "hotkettles:bitter_kettle",
+    "count": 1
+  }
+}

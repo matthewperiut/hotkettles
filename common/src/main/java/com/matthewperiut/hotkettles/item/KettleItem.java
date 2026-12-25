@@ -76,6 +76,6 @@ public class KettleItem extends BlockItem {
     @Override
     public boolean isItemBarVisible(ItemStack stack) {
         Integer liquidLevel = stack.get(LIQUID_LEVEL_COMPONENT.get());
-        return liquidLevel != null && liquidLevel != 5;
+        return kettle_type != 0 && liquidLevel != null && liquidLevel != 5;
     }
 }

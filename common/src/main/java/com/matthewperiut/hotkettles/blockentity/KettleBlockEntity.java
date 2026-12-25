@@ -76,6 +76,7 @@ public class KettleBlockEntity extends BlockEntity {
         // 4: bitter
         // 5: apple
         // 6: lava
+        // 7: elixir
         int type = liquidHorizontalOffset / 2;
 
         if (liquidLevel <= 0) {
@@ -119,6 +120,8 @@ public class KettleBlockEntity extends BlockEntity {
                 }
             case 6:
                 return new ItemStack(HotKettleItems.CUP_OF_LAVA.get());
+            case 7:
+                return new ItemStack(HotKettleItems.ELIXIR.get());
         }
 
         return null;

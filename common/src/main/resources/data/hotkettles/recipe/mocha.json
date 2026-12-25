@@ -2,9 +2,9 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-      "hotkettles:bitter_water",
-      "minecraft:sugar",
-      "minecraft:milk_bucket"
+    "hotkettles:hot_cocoa",
+    "minecraft:sugar",
+    "minecraft:milk_bucket"
   ],
   "result": {
     "count": 1,

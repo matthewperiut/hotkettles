@@ -1,7 +1,6 @@
 package com.matthewperiut.hotkettles.components;
 
 import net.minecraft.component.type.ConsumableComponent;
-import net.minecraft.component.type.ConsumableComponent;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.item.consume.ApplyEffectsConsumeEffect;
@@ -49,6 +48,10 @@ public class HotKettlesConsumableComponents {
             /* Status Effect: */                                  .consumeEffect(new ApplyEffectsConsumeEffect(new StatusEffectInstance(StatusEffects.HASTE, 90 * 20, 1)))
             /* Status Effect: */                                  .consumeEffect(new ApplyEffectsConsumeEffect(new StatusEffectInstance(StatusEffects.SPEED, 90 * 20, 0))).build();
             
+    public static final ConsumableComponent TOXIC_SLUDGE        = drink().consumeSeconds(2.0F).sound(SoundEvents.ENTITY_GENERIC_DRINK).build();
+    public static final ConsumableComponent ELIXIR              = drink().consumeSeconds(2.0F).sound(SoundEvents.ENTITY_GENERIC_DRINK).build();
+    public static final ConsumableComponent ANGELIC_ELIXIR      = drink().consumeSeconds(2.0F).sound(SoundEvents.ENTITY_GENERIC_DRINK).build();
+
     public static void init() {
 
     }

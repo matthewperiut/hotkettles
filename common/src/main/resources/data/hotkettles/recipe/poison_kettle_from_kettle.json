@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "hotkettles:kettle",
+    "minecraft:cactus"
+  ],
+  "result": {
+    "id": "hotkettles:poison_kettle",
+    "count": 1
+  }
+}

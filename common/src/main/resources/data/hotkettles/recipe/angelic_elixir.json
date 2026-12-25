@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "hotkettles:elixir",
+    "minecraft:feather",
+    "minecraft:snowball",
+    "minecraft:gold_ingot"
+  ],
+  "result": {
+    "id": "hotkettles:angelic_elixir",
+    "count": 1
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "hotkettles:kettle",
+    "minecraft:water_bucket",
+    "minecraft:golden_apple"
+  ],
+  "result": {
+    "id": "hotkettles:elixir_kettle",
+    "count": 1
+  }
+}

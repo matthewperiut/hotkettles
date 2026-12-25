@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "X": "minecraft:milk_bucket",
+    "Y": "minecraft:cactus",
+    "Z": "minecraft:sugar",
+    "C": "#minecraft:eggs",
+    "V": "minecraft:wheat"
+  },
+  "pattern": [
+    "XYX",
+    "ZCZ",
+    "VVV"
+  ],
+  "result": {
+    "id": "hotkettles:poison_cake",
+    "count": 1
+  }
+}

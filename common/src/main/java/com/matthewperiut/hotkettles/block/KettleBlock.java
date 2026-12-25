@@ -34,7 +34,7 @@ import org.jetbrains.annotations.Nullable;
 import static com.matthewperiut.hotkettles.components.HotKettleComponents.LIQUID_LEVEL_COMPONENT;
 
 public class KettleBlock extends BlockWithEntity {
-    public static final IntProperty KETTLE_TYPE = IntProperty.of("kettle_type", 0, 6);
+    public static final IntProperty KETTLE_TYPE = IntProperty.of("kettle_type", 0, 7);
 
     // Kettles
     // 0: empty
@@ -44,6 +44,7 @@ public class KettleBlock extends BlockWithEntity {
     // 4: bitter
     // 5: apple
     // 6: lava
+    // 7: elixir
 
     public KettleBlock(Settings settings) {
         super(settings.luminance((state) -> state.get(KETTLE_TYPE) == 6 ? 12 : 0));
@@ -116,16 +117,16 @@ public class KettleBlock extends BlockWithEntity {
     protected ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, BlockHitResult hit) {
         ItemStack stack = player.getMainHandStack();
 
-        if (stack.getItem() == Items.CACTUS) {
+        if (stack.getItem() == Items.CACTUS && canFill(world, pos, state, 1)) {
             return fillKettleLiquid(world, pos, player, stack, state, SoundEvents.ITEM_BUCKET_EMPTY, 1, true);
         }
-        if (stack.getItem() == Items.WATER_BUCKET) {
+        if (stack.getItem() == Items.WATER_BUCKET && canFill(world, pos, state, 2)) {
             return fillKettleLiquid(world, pos, player, stack, state, SoundEvents.ITEM_BUCKET_EMPTY, 2, false);
         }
-        if (stack.getItem() == Items.MILK_BUCKET) {
+        if (stack.getItem() == Items.MILK_BUCKET && canFill(world, pos, state, 3)) {
             return fillKettleLiquid(world, pos, player, stack, state, SoundEvents.ITEM_BUCKET_EMPTY, 3, false);
         }
-        if (stack.getItem() == Items.LAVA_BUCKET) {
+        if (stack.getItem() == Items.LAVA_BUCKET && canFill(world, pos, state, 6)) {
             return fillKettleLiquid(world, pos, player, stack, state, SoundEvents.ITEM_BUCKET_EMPTY, 6, false);
         }
         if (stack.getItem() == Items.BUCKET) {
@@ -141,12 +142,12 @@ public class KettleBlock extends BlockWithEntity {
 
             return takeKettleLiquid(world, pos, player, stack, state, SoundEvents.ITEM_BUCKET_FILL, Items.BUCKET);
         }
-        if (world.getBlockState(pos).get(KETTLE_TYPE) == 2) {
-            if (stack.getItem() == Items.COCOA_BEANS) {
-                return fillKettleLiquid(world, pos, player, stack, state, SoundEvents.ITEM_BUCKET_EMPTY, 4, true);
-            }
-            else if (stack.getItem() == Items.APPLE) {
-                return fillKettleLiquid(world, pos, player, stack, state, SoundEvents.ITEM_BUCKET_EMPTY, 5, true);
+        if (state.get(KETTLE_TYPE) == 2) {
+            int brewed = stack.getItem() == Items.COCOA_BEANS ? 4
+                    : stack.getItem() == Items.APPLE ? 5
+                    : stack.getItem() == Items.GOLDEN_APPLE ? 7 : 0;
+            if (brewed != 0) {
+                return brewKettle(world, pos, player, state, brewed);
             }
         }
 
@@ -158,7 +159,7 @@ public class KettleBlock extends BlockWithEntity {
                         player.sendMessage(Text.of("Use water bucket, milk bucket, lava bucket, or cactus on kettle to fill."), false);
                     }
                     else if (state.get(KETTLE_TYPE) == 2) {
-                        player.sendMessage(Text.of("Use cocoa beans or apple on the water kettle to brew new liquid."), false);
+                        player.sendMessage(Text.of("Use cocoa beans, apple, or golden apple on the water kettle to brew new liquid."), false);
                     }
                     else {
                         if (world.getBlockEntity(pos) instanceof KettleBlockEntity kettle) {
@@ -175,6 +176,22 @@ public class KettleBlock extends BlockWithEntity {
 
 
         return super.onUse(state, world, pos, player, hit);
+    }
+
+    private static boolean canFill(World world, BlockPos pos, BlockState state, int type) {
+        int current = state.get(KETTLE_TYPE);
+        return current == 0 || (current == type && !((KettleBlockEntity) world.getBlockEntity(pos)).isFull());
+    }
+
+    /** Brewing changes what is in the kettle, not how much. */
+    static ActionResult brewKettle(World world, BlockPos pos, PlayerEntity player, BlockState state, int nextKettleType) {
+        if (!world.isClient()) {
+            player.getMainHandStack().decrementUnlessCreative(1, player);
+            world.setBlockState(pos, state.with(KETTLE_TYPE, nextKettleType));
+            world.playSound((PlayerEntity)null, pos, SoundEvents.ITEM_BUCKET_EMPTY, SoundCategory.BLOCKS, 1.0F, 1.0F);
+            ((KettleBlockEntity)world.getBlockEntity(pos)).setLiquidHorizontalOffset(nextKettleType*2);
+        }
+        return ActionResult.SUCCESS;
     }
 
     static ActionResult fillKettleLiquid(World world, BlockPos pos, PlayerEntity player, ItemStack stack, BlockState state, SoundEvent soundEvent, int nextKettleType, boolean decrement) {
