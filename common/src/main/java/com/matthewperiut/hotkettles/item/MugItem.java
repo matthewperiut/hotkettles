@@ -51,7 +51,7 @@ public class MugItem extends BlockItem {
                 ItemStack itemStack = new ItemStack(HotKettleItems.EMPTY_MUG);
                 Player playerEntity = (Player)user;
                 if (!playerEntity.getInventory().add(itemStack)) {
-                    playerEntity.drop(itemStack, false);
+                    playerEntity.drop(itemStack, false, net.minecraft.util.Prediction.PREDICTED);
                 }
             }
 

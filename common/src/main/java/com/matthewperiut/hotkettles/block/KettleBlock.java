@@ -3,7 +3,6 @@ package com.matthewperiut.hotkettles.block;
 import com.matthewperiut.hotkettles.blockentity.KettleBlockEntity;
 import com.matthewperiut.hotkettles.item.HotKettleItems;
 import com.matthewperiut.hotkettles.item.KettleItem;
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -55,11 +54,6 @@ public class KettleBlock extends BaseEntityBlock {
     public KettleBlock(Properties settings) {
         super(settings.lightLevel((state) -> state.getValue(KETTLE_TYPE) == 6 ? 12 : 0));
         registerDefaultState(defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH).setValue(KETTLE_TYPE, 0));
-    }
-
-    @Override
-    protected MapCodec<? extends BaseEntityBlock> codec() {
-        return simpleCodec(KettleBlock::new);
     }
 
     @Override
