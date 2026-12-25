@@ -3,6 +3,10 @@ package com.matthewperiut.hotkettles.block;
 import com.matthewperiut.hotkettles.item.HotKettleItems;
 import com.matthewperiut.hotkettles.item.MugItem;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.ScheduledTickAccess;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -43,6 +47,20 @@ public class MugBlock extends Block {
     public MugBlock(Properties settings) {
         super(settings);
         registerDefaultState(defaultBlockState().setValue(HOT, false).setValue(UPSIDE_DOWN, true));
+    }
+
+    // like TelsDrinks, a mug needs something under it
+    @Override
+    protected boolean canSurvive(BlockState state, LevelReader world, BlockPos pos) {
+        return canSupportCenter(world, pos.below(), Direction.UP);
+    }
+
+    @Override
+    protected BlockState updateShape(BlockState state, LevelReader world, ScheduledTickAccess ticks, BlockPos pos, Direction direction,
+                                     BlockPos neighbourPos, BlockState neighbourState, RandomSource random) {
+        return direction == Direction.DOWN && !canSurvive(state, world, pos)
+                ? Blocks.AIR.defaultBlockState()
+                : super.updateShape(state, world, ticks, pos, direction, neighbourPos, neighbourState, random);
     }
 
     @Override
