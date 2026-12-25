@@ -16,6 +16,9 @@ import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.stat.Stats;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
+import net.minecraft.sound.SoundEvent;
+import net.minecraft.sound.SoundEvents;
+import net.minecraft.util.UseAction;
 import net.minecraft.world.World;
 
 import java.util.Set;
@@ -52,6 +55,22 @@ public class MugItem extends BlockItem {
             }
         }
         return result;
+    }
+
+    // drinks are foods here, which would make vanilla chew them
+    @Override
+    public UseAction getUseAction(ItemStack stack) {
+        return UseAction.DRINK;
+    }
+
+    @Override
+    public SoundEvent getDrinkSound() {
+        return SoundEvents.ENTITY_GENERIC_DRINK;
+    }
+
+    @Override
+    public SoundEvent getEatSound() {
+        return SoundEvents.ENTITY_GENERIC_DRINK;
     }
 
     public ItemStack finishUsing(ItemStack stack, World world, LivingEntity user) {
