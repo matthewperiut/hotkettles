@@ -1,6 +1,3 @@
-# This workflow will build a Java project with Brachyra
-# For more information see: docs/development/brachyura.md
-
 name: Release script
 
 on:
@@ -18,7 +15,7 @@ jobs:
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
-          java-version: 21
+          java-version: 25
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v5
@@ -29,12 +26,15 @@ jobs:
       - name: Run build with Gradle Wrapper
         run: ./gradlew build -Dbuild.release=true
 
-      - name: Extract versions from tag name
+      - name: Read versions from gradle.properties
         id: versions
         run: |
-          readarray -td "-" VERSIONS <<< "${GITHUB_REF#refs/tags/}-"
-          echo "minecraft-version=${VERSIONS[0]}" >> "${GITHUB_OUTPUT}"
-          echo "mod-version=${VERSIONS[1]}" >> "${GITHUB_OUTPUT}"
+          prop() { grep -E "^$1=" gradle.properties | cut -d= -f2; }
+          echo "minecraft-version=$(prop minecraft_version)" >> "${GITHUB_OUTPUT}"
+          echo "mod-version=$(prop mod_version)" >> "${GITHUB_OUTPUT}"
+          echo "game-versions<<EOF" >> "${GITHUB_OUTPUT}"
+          prop publish_game_versions | tr ',' '\n' >> "${GITHUB_OUTPUT}"
+          echo "EOF" >> "${GITHUB_OUTPUT}"
 
       - name: Upload fabric artifacts
         uses: Kir-Antipov/mc-publish@v3.3
@@ -58,9 +58,8 @@ jobs:
 
           dependencies: |
             fabric-api(required)
-            architectury-api(required)
 
-          game-version-filter: releases # Defaults to selecting the latest compatible version of Minecraft, using the tag from the fabric.mod.json
+          game-versions: ${{ steps.versions.outputs.game-versions }}
 
       - name: Upload neoforge artifacts
         uses: Kir-Antipov/mc-publish@v3.3
@@ -82,7 +81,4 @@ jobs:
 
           loaders: neoforge
 
-          dependencies: |
-            architectury-api(required)
-
-          game-version-filter: releases # Defaults to selecting the latest compatible version of Minecraft, using the tag from the fabric.mod.json
+          game-versions: ${{ steps.versions.outputs.game-versions }}

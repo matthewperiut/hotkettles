@@ -2,90 +2,92 @@ package com.matthewperiut.hotkettles.block;
 
 import com.matthewperiut.hotkettles.item.HotKettleItems;
 import com.matthewperiut.hotkettles.item.MugItem;
-import net.minecraft.block.*;
-import net.minecraft.entity.ItemEntity;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemPlacementContext;
-import net.minecraft.item.ItemStack;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.state.StateManager;
-import net.minecraft.state.property.BooleanProperty;
-import net.minecraft.state.property.Property;
-import net.minecraft.util.ActionResult;
-import net.minecraft.util.hit.BlockHitResult;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.shape.VoxelShape;
-import net.minecraft.world.BlockView;
-import net.minecraft.world.World;
-import net.minecraft.world.WorldView;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.level.block.state.properties.Property;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class MugBlock extends Block {
-    public static final Property<Boolean> HOT = BooleanProperty.of("hot");
-    public static final Property<Boolean> UPSIDE_DOWN = BooleanProperty.of("upside_down");
+    public static final Property<Boolean> HOT = BooleanProperty.create("hot");
+    public static final Property<Boolean> UPSIDE_DOWN = BooleanProperty.create("upside_down");
 
     @Override
-    public void appendProperties(StateManager.Builder<Block, BlockState> builder) {
+    public void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(UPSIDE_DOWN);
         builder.add(HOT);
     }
 
     @Override
-    public BlockState getPlacementState(ItemPlacementContext context) {
-        boolean isSneaking = context.getPlayer().isSneaking();
-        boolean hot = context.getStack().getDamage() == 1;
+    public BlockState getStateForPlacement(BlockPlaceContext context) {
+        boolean isSneaking = context.getPlayer().isShiftKeyDown();
+        boolean hot = context.getItemInHand().getDamageValue() == 1;
 
-        return getDefaultState().with(UPSIDE_DOWN, isSneaking).with(HOT, hot);
+        return defaultBlockState().setValue(UPSIDE_DOWN, isSneaking).setValue(HOT, hot);
     }
 
-    public MugBlock(Settings settings) {
+    public MugBlock(Properties settings) {
         super(settings);
-        setDefaultState(getDefaultState().with(HOT, false).with(UPSIDE_DOWN, true));
+        registerDefaultState(defaultBlockState().setValue(HOT, false).setValue(UPSIDE_DOWN, true));
     }
 
     @Override
-    protected boolean isTransparent(BlockState state) {
+    protected boolean propagatesSkylightDown(BlockState state) {
         return true;
     }
 
-    protected static final VoxelShape SHAPE = Block.createCuboidShape(5.0, 0.0, 5.0, 11.0, 6.0, 11.0);
+    protected static final VoxelShape SHAPE = Block.box(5.0, 0.0, 5.0, 11.0, 6.0, 11.0);
 
     @Override
-    public VoxelShape getOutlineShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
+    public VoxelShape getShape(BlockState state, BlockGetter world, BlockPos pos, CollisionContext context) {
         return SHAPE;
     }
 
     /** Several items share one block (cold and hot), so asItem() can't tell them apart. */
     private static Item drinkItem(BlockState state) {
         Block block = state.getBlock();
-        boolean hot = state.get(HOT);
-        if (block == HotKettleBlocks.APPLE_CIDER.get()) return (hot ? HotKettleItems.HOT_CIDER : HotKettleItems.APPLE_CIDER).get();
-        if (block == HotKettleBlocks.BITTER_WATER.get()) return (hot ? HotKettleItems.HOT_COCOA : HotKettleItems.BITTER_WATER).get();
-        if (block == HotKettleBlocks.CUP_OF_MILK.get()) return (hot ? HotKettleItems.STEAMED_MILK : HotKettleItems.CUP_OF_MILK).get();
-        if (block == HotKettleBlocks.CUP_OF_WATER.get()) return (hot ? HotKettleItems.HOT_WATER : HotKettleItems.CUP_OF_WATER).get();
+        boolean hot = state.getValue(HOT);
+        if (block == HotKettleBlocks.APPLE_CIDER) return (hot ? HotKettleItems.HOT_CIDER : HotKettleItems.APPLE_CIDER);
+        if (block == HotKettleBlocks.BITTER_WATER) return (hot ? HotKettleItems.HOT_COCOA : HotKettleItems.BITTER_WATER);
+        if (block == HotKettleBlocks.CUP_OF_MILK) return (hot ? HotKettleItems.STEAMED_MILK : HotKettleItems.CUP_OF_MILK);
+        if (block == HotKettleBlocks.CUP_OF_WATER) return (hot ? HotKettleItems.HOT_WATER : HotKettleItems.CUP_OF_WATER);
         return block.asItem();
     }
 
     @Override
-    protected ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, BlockHitResult hit) {
+    protected InteractionResult useWithoutItem(BlockState state, Level world, BlockPos pos, Player player, BlockHitResult hit) {
         if (!(drinkItem(state) instanceof MugItem mug)) {
-            return ActionResult.PASS;
+            return InteractionResult.PASS;
         }
-        if (!world.isClient()) {
+        if (!world.isClientSide()) {
             mug.drink(new ItemStack(mug), world, player);
-            world.setBlockState(pos, HotKettleBlocks.EMPTY_MUG.get().getDefaultState().with(UPSIDE_DOWN, false));
+            world.setBlockAndUpdate(pos, HotKettleBlocks.EMPTY_MUG.defaultBlockState().setValue(UPSIDE_DOWN, false));
         }
-        return ActionResult.SUCCESS;
+        return InteractionResult.SUCCESS;
     }
 
     @Override
-    protected ItemStack getPickStack(WorldView world, BlockPos pos, BlockState state, boolean includeData) {
+    protected ItemStack getCloneItemStack(LevelReader world, BlockPos pos, BlockState state, boolean includeData) {
         return new ItemStack(drinkItem(state));
     }
 
     @Override
-    protected void onStacksDropped(BlockState state, ServerWorld world, BlockPos pos, ItemStack tool, boolean dropExperience) {
-        world.spawnEntity(new ItemEntity(world, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, new ItemStack(drinkItem(state))));
-        super.onStacksDropped(state, world, pos, tool, dropExperience);
+    protected void spawnAfterBreak(BlockState state, ServerLevel world, BlockPos pos, ItemStack tool, boolean dropExperience) {
+        world.addFreshEntity(new ItemEntity(world, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, new ItemStack(drinkItem(state))));
+        super.spawnAfterBreak(state, world, pos, tool, dropExperience);
     }
 }

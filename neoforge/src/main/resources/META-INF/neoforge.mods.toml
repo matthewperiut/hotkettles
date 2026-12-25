@@ -1,5 +1,5 @@
 modLoader="javafml" #mandatory
-loaderVersion="[2,)" #mandatory
+loaderVersion="[1,)" #mandatory
 #issueTrackerURL = ""
 license = "MIT"
 
@@ -13,24 +13,12 @@ Adds some fun drinks into Minecraft
 '''
 logoFile = "assets/hotkettles/icon.png"
 
-[[mixins]]
-config = "hotkettles-common.mixins.json"
-
-[[mixins]]
-config = "hotkettles-neoforge.mixins.json"
-
 [[dependencies.hotkettles]]
 modId="minecraft"
 type="required"
-versionRange="[1.21.11]"
+versionRange="${mc_neoforge}"
 
 [[dependencies.hotkettles]]
 modId="neoforge"
 type="required"
 versionRange="[0,)"
-
-[[dependencies.hotkettles]]
-modId = "architectury"
-mandatory = true
-versionRange = "[0,)"
-ordering = "AFTER"

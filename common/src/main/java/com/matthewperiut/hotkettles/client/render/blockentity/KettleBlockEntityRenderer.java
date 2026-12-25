@@ -1,35 +1,26 @@
 package com.matthewperiut.hotkettles.client.render.blockentity;
 
 import com.matthewperiut.hotkettles.blockentity.KettleBlockEntity;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
-import net.minecraft.client.render.*;
-import net.minecraft.client.render.block.entity.BlockEntityRenderer;
-import net.minecraft.client.render.block.entity.BlockEntityRendererFactory;
-import net.minecraft.client.render.command.ModelCommandRenderer;
-import net.minecraft.client.render.command.OrderedRenderCommandQueue;
-import net.minecraft.client.render.state.CameraRenderState;
-import net.minecraft.client.util.BufferAllocator;
-import net.minecraft.client.util.math.MatrixStack;
-import net.minecraft.util.Identifier;
-import net.minecraft.util.math.Vec3d;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
+import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
-@Environment(EnvType.CLIENT)
 public class KettleBlockEntityRenderer implements BlockEntityRenderer<KettleBlockEntity, KettleBlockEntityRenderState> {
     // Custom texture identifier
-    private static final Identifier LIQUIDS_TEXTURE = Identifier.of("hotkettles", "textures/blockentity/liquids.png");
+    private static final Identifier LIQUIDS_TEXTURE = Identifier.fromNamespaceAndPath("hotkettles", "textures/blockentity/liquids.png");
 
     private static final float Z_FIGHT_OFFSET = 0.001F;
 
-    // Buffer size calculation for shader compatibility (Iris adds extra vertex data):
-    // Standard vertex: ~36 bytes (position, color, texture, overlay, light, normal)
-    // With Iris shaders: ~80+ bytes per vertex (adds mid UV, block ID, tangent, etc.)
-    // 2 quads * 4 vertices * 80 bytes = 640 bytes minimum
-    // Using 4096 bytes for safety margin and future compatibility
-    private static final int BUFFER_SIZE = 4096;
-
-    public KettleBlockEntityRenderer(BlockEntityRendererFactory.Context ctx) {
+    public KettleBlockEntityRenderer(BlockEntityRendererProvider.Context ctx) {
     }
 
     @Override
@@ -38,8 +29,8 @@ public class KettleBlockEntityRenderer implements BlockEntityRenderer<KettleBloc
     }
 
     @Override
-    public void updateRenderState(KettleBlockEntity kettleBlockEntity, KettleBlockEntityRenderState renderState, float tickDelta, Vec3d cameraPos, @Nullable ModelCommandRenderer.CrumblingOverlayCommand crumblingOverlay) {
-        BlockEntityRenderer.super.updateRenderState(kettleBlockEntity, renderState, tickDelta, cameraPos, crumblingOverlay);
+    public void extractRenderState(KettleBlockEntity kettleBlockEntity, KettleBlockEntityRenderState renderState, float tickDelta, Vec3 cameraPos, @Nullable ModelFeatureRenderer.CrumblingOverlay crumblingOverlay) {
+        BlockEntityRenderer.super.extractRenderState(kettleBlockEntity, renderState, tickDelta, cameraPos, crumblingOverlay);
 
         // Transfer data from block entity to render state
         renderState.liquidHorizontalOffset = kettleBlockEntity.liquidHorizontalOffset;
@@ -48,8 +39,8 @@ public class KettleBlockEntityRenderer implements BlockEntityRenderer<KettleBloc
     }
 
     @Override
-    public void render(KettleBlockEntityRenderState renderState, MatrixStack matrices, OrderedRenderCommandQueue queue, CameraRenderState cameraRenderState) {
-        matrices.push();
+    public void submit(KettleBlockEntityRenderState renderState, PoseStack matrices, SubmitNodeCollector queue, CameraRenderState cameraRenderState) {
+        matrices.pushPose();
 
         // Translate to the block's position
         matrices.translate(0, 1, 0);
@@ -60,27 +51,18 @@ public class KettleBlockEntityRenderer implements BlockEntityRenderer<KettleBloc
         float TEXTURE_WIDTH = 2;
         float TEXTURE_HEIGHT = 5;
 
-        // Use a larger buffer size to accommodate shader mods like Iris
-        // which add extra vertex attributes for shadow rendering
-        VertexConsumerProvider.Immediate immediate = VertexConsumerProvider.immediate(BufferAllocator.fixedSized(BUFFER_SIZE));
-        RenderLayer renderLayer = RenderLayers.entityCutout(LIQUIDS_TEXTURE);
-        VertexConsumer vertexConsumer = immediate.getBuffer(renderLayer);
+        float u = uv_x_offset;
+        int v = uv_y_offset;
+        queue.submitCustomGeometry(matrices, RenderTypes.entityCutout(LIQUIDS_TEXTURE), (pose, consumer) ->
+                renderLiquidQuads(pose, consumer, renderState, u, v, TEXTURE_WIDTH, TEXTURE_HEIGHT));
 
-        // Render the liquid quads
-        renderLiquidQuads(matrices, vertexConsumer, renderState, uv_x_offset, uv_y_offset, TEXTURE_WIDTH, TEXTURE_HEIGHT);
-
-        // Draw the buffer
-        immediate.draw();
-
-        matrices.pop();
+        matrices.popPose();
     }
 
-    private void renderLiquidQuads(MatrixStack matrices, VertexConsumer vertexConsumer, KettleBlockEntityRenderState renderState,
+    private void renderLiquidQuads(PoseStack.Pose entry, VertexConsumer vertexConsumer, KettleBlockEntityRenderState renderState,
                                    float uv_x_offset, int uv_y_offset, float texWidth, float texHeight) {
-        MatrixStack.Entry entry = matrices.peek();
-
-        int light = renderState.lightmapCoordinates;
-        int overlay = OverlayTexture.DEFAULT_UV;
+        int light = renderState.lightCoords;
+        int overlay = OverlayTexture.NO_OVERLAY;
 
         if (renderState.dirX) {
             // X-direction liquid faces - First face
@@ -133,7 +115,7 @@ public class KettleBlockEntityRenderer implements BlockEntityRenderer<KettleBloc
         }
     }
 
-    private void drawQuad(VertexConsumer vertexConsumer, MatrixStack.Entry entry,
+    private void drawQuad(VertexConsumer vertexConsumer, PoseStack.Pose entry,
                           int light, int overlay,
                           float x1, float y1, float z1,
                           float x2, float y2, float z2,
@@ -145,32 +127,32 @@ public class KettleBlockEntityRenderer implements BlockEntityRenderer<KettleBloc
                           float u4, float v4) {
 
         // Draw the quad vertices using the correct method signatures
-        vertexConsumer.vertex(entry, x1, y1, z1)
-                .color(255, 255, 255, 255)
-                .texture(u1, v1)
-                .overlay(overlay)
-                .light(light)
-                .normal(entry, 0.0f, 0.0f, 1.0f);
+        vertexConsumer.addVertex(entry, x1, y1, z1)
+                .setColor(255, 255, 255, 255)
+                .setUv(u1, v1)
+                .setOverlay(overlay)
+                .setLight(light)
+                .setNormal(entry, 0.0f, 0.0f, 1.0f);
 
-        vertexConsumer.vertex(entry, x2, y2, z2)
-                .color(255, 255, 255, 255)
-                .texture(u2, v2)
-                .overlay(overlay)
-                .light(light)
-                .normal(entry, 0.0f, 0.0f, 1.0f);
+        vertexConsumer.addVertex(entry, x2, y2, z2)
+                .setColor(255, 255, 255, 255)
+                .setUv(u2, v2)
+                .setOverlay(overlay)
+                .setLight(light)
+                .setNormal(entry, 0.0f, 0.0f, 1.0f);
 
-        vertexConsumer.vertex(entry, x3, y3, z3)
-                .color(255, 255, 255, 255)
-                .texture(u3, v3)
-                .overlay(overlay)
-                .light(light)
-                .normal(entry, 0.0f, 0.0f, 1.0f);
+        vertexConsumer.addVertex(entry, x3, y3, z3)
+                .setColor(255, 255, 255, 255)
+                .setUv(u3, v3)
+                .setOverlay(overlay)
+                .setLight(light)
+                .setNormal(entry, 0.0f, 0.0f, 1.0f);
 
-        vertexConsumer.vertex(entry, x4, y4, z4)
-                .color(255, 255, 255, 255)
-                .texture(u4, v4)
-                .overlay(overlay)
-                .light(light)
-                .normal(entry, 0.0f, 0.0f, 1.0f);
+        vertexConsumer.addVertex(entry, x4, y4, z4)
+                .setColor(255, 255, 255, 255)
+                .setUv(u4, v4)
+                .setOverlay(overlay)
+                .setLight(light)
+                .setNormal(entry, 0.0f, 0.0f, 1.0f);
     }
 }

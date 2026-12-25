@@ -8,8 +8,9 @@
     "Slainlight"
   ],
   "contact": {
-    "homepage": "https://fabricmc.net/",
-    "sources": "https://github.com/FabricMC/fabric-example-mod"
+    "homepage": "https://modrinth.com/mod/hotkettles",
+    "sources": "https://github.com/matthewperiut/hotkettles",
+    "issues": "https://github.com/matthewperiut/hotkettles/issues"
   },
   "license": "MIT",
   "icon": "assets/hotkettles/icon.png",
@@ -22,12 +23,9 @@
       "com.matthewperiut.hotkettles.fabric.HotKettlesFabricClient"
     ]
   },
-  "mixins": [
-    "hotkettles-common.mixins.json"
-  ],
   "depends": {
-    "fabric": "*",
-    "minecraft": ["1.21.11"],
-    "architectury": "*"
+    "fabricloader": ">=0.19",
+    "minecraft": "${mc_fabric}",
+    "fabric-api": "*"
   }
 }
