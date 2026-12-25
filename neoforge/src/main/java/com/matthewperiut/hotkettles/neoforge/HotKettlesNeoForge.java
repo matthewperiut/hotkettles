@@ -5,6 +5,7 @@ import com.matthewperiut.hotkettles.block.HotKettleBlocks;
 import com.matthewperiut.hotkettles.blockentity.KettleBlockEntity;
 import com.matthewperiut.hotkettles.components.HotKettleComponents;
 import com.matthewperiut.hotkettles.item.HotKettleItems;
+import com.matthewperiut.hotkettles.recipe.PouringRecipe;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -30,6 +31,8 @@ public class HotKettlesNeoForge {
             HotKettleBlocks.init();
         } else if (registry.equals(Registries.ITEM)) {
             HotKettleItems.init();
+        } else if (registry.equals(Registries.RECIPE_SERIALIZER)) {
+            PouringRecipe.init();
         } else if (registry.equals(Registries.DATA_COMPONENT_TYPE)) {
             HotKettleComponents.init();
         } else if (registry.equals(Registries.BLOCK_ENTITY_TYPE)) {
