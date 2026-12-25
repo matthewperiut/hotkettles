@@ -11,7 +11,7 @@ authors = "Slainlight"
 description = '''
 Adds some fun drinks into Minecraft
 '''
-logoFile = "assets/hotkettles/icon.png"
+iconFile = "assets/hotkettles/icon.png"
 
 [[dependencies.hotkettles]]
 modId="minecraft"
