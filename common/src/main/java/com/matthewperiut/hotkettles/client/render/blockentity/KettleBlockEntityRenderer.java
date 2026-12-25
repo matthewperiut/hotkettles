@@ -1,8 +1,6 @@
 package com.matthewperiut.hotkettles.client.render.blockentity;
 
 import com.matthewperiut.hotkettles.blockentity.KettleBlockEntity;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.client.render.*;
 import net.minecraft.client.render.block.entity.BlockEntityRenderer;
 import net.minecraft.client.render.block.entity.BlockEntityRendererFactory;
@@ -15,7 +13,6 @@ import net.minecraft.util.Identifier;
 import net.minecraft.util.math.Vec3d;
 import org.jetbrains.annotations.Nullable;
 
-@Environment(EnvType.CLIENT)
 public class KettleBlockEntityRenderer implements BlockEntityRenderer<KettleBlockEntity, KettleBlockEntityRenderState> {
     // Custom texture identifier
     private static final Identifier LIQUIDS_TEXTURE = Identifier.of("hotkettles", "textures/blockentity/liquids.png");

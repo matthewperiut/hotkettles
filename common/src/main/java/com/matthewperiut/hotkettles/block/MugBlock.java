@@ -1,5 +1,10 @@
 package com.matthewperiut.hotkettles.block;
 
+import net.minecraft.util.math.random.Random;
+import net.minecraft.world.tick.ScheduledTickView;
+import net.minecraft.util.math.Direction;
+import net.minecraft.world.WorldView;
+import net.minecraft.block.Blocks;
 import com.matthewperiut.hotkettles.item.HotKettleItems;
 import com.matthewperiut.hotkettles.item.MugItem;
 import net.minecraft.block.*;
@@ -36,6 +41,20 @@ public class MugBlock extends Block {
         boolean hot = context.getStack().getDamage() == 1;
 
         return getDefaultState().with(UPSIDE_DOWN, isSneaking).with(HOT, hot);
+    }
+
+    // like TelsDrinks, a mug needs something under it
+    @Override
+    protected boolean canPlaceAt(BlockState state, WorldView world, BlockPos pos) {
+        return sideCoversSmallSquare(world, pos.down(), Direction.UP);
+    }
+
+    @Override
+    protected BlockState getStateForNeighborUpdate(BlockState state, WorldView world, ScheduledTickView ticks, BlockPos pos, Direction direction,
+                                                  BlockPos neighborPos, BlockState neighborState, Random random) {
+        return direction == Direction.DOWN && !canPlaceAt(state, world, pos)
+                ? Blocks.AIR.getDefaultState()
+                : super.getStateForNeighborUpdate(state, world, ticks, pos, direction, neighborPos, neighborState, random);
     }
 
     public MugBlock(Settings settings) {

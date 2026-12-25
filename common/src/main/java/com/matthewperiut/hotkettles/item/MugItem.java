@@ -1,5 +1,9 @@
 package com.matthewperiut.hotkettles.item;
 
+import net.minecraft.sound.SoundCategory;
+import net.minecraft.sound.SoundEvent;
+import net.minecraft.util.Identifier;
+import static com.matthewperiut.hotkettles.HotKettles.MOD_ID;
 import com.matthewperiut.hotkettles.block.KettleBlock;
 import com.matthewperiut.hotkettles.block.MugBlock;
 import com.matthewperiut.hotkettles.blockentity.KettleBlockEntity;
@@ -13,6 +17,19 @@ import net.minecraft.util.ActionResult;
 import net.minecraft.world.World;
 
 public class MugItem extends BlockItem {
+    // not registered: a direct sound event is enough, sounds.json supplies the file
+    public static final SoundEvent DRINK_SOUND = SoundEvent.of(Identifier.of(MOD_ID, "drink"));
+
+    /** The KettleBlock.KETTLE_TYPE this cup pours, or 0 if it can't be poured. */
+    public static int kettleType(Item i) {
+        return i == HotKettleItems.POISON.get() ? 1
+                : i == HotKettleItems.CUP_OF_WATER.get() || i == HotKettleItems.HOT_WATER.get() ? 2
+                : i == HotKettleItems.CUP_OF_MILK.get() || i == HotKettleItems.STEAMED_MILK.get() ? 3
+                : i == HotKettleItems.BITTER_WATER.get() || i == HotKettleItems.HOT_COCOA.get() ? 4
+                : i == HotKettleItems.APPLE_CIDER.get() || i == HotKettleItems.HOT_CIDER.get() ? 5
+                : i == HotKettleItems.CUP_OF_LAVA.get() ? 6
+                : i == HotKettleItems.ELIXIR.get() ? 7 : 0;
+    }
 
     public MugItem(Block block, Settings settings) {
         super(block, settings);
@@ -61,6 +78,7 @@ public class MugItem extends BlockItem {
         if (!(world instanceof ServerWorld serverWorld)) {
             return;
         }
+        world.playSound(null, user.getX(), user.getY(), user.getZ(), DRINK_SOUND, SoundCategory.PLAYERS, 1.0F, 1.0F);
         if (this == HotKettleItems.CUP_OF_LAVA.get()) {
             user.setOnFireFromLava();
         } else if (this == HotKettleItems.CUP_OF_MILK.get()) {
@@ -90,31 +108,7 @@ public class MugItem extends BlockItem {
             if (context.getWorld().getBlockEntity(context.getBlockPos()) instanceof KettleBlockEntity kettle) {
                 if (!kettle.isFull()) {
                     Item i = context.getPlayer().getStackInHand(context.getHand()).getItem();
-                    // 0: empty
-                    // 1: poison
-                    // 2: water
-                    // 3: milk
-                    // 4: bitter
-                    // 5: apple
-                    // 6: lava
-
-                    if (i.equals(HotKettleItems.HOT_CIDER.get())) {
-                        i = HotKettleItems.APPLE_CIDER.get();
-                    } else if (i.equals(HotKettleItems.STEAMED_MILK.get())) {
-                        i = HotKettleItems.CUP_OF_MILK.get();
-                    } else if (i.equals(HotKettleItems.HOT_COCOA.get())) {
-                        i = HotKettleItems.BITTER_WATER.get();
-                    } else if (i.equals(HotKettleItems.HOT_WATER.get())) {
-                        i = HotKettleItems.CUP_OF_WATER.get();
-                    }
-
-                    int pouring = i == HotKettleItems.POISON.get() ? 1
-                            : i == HotKettleItems.CUP_OF_WATER.get() ? 2
-                            : i == HotKettleItems.CUP_OF_MILK.get() ? 3
-                            : i == HotKettleItems.BITTER_WATER.get() ? 4
-                            : i == HotKettleItems.APPLE_CIDER.get() ? 5
-                            : i == HotKettleItems.CUP_OF_LAVA.get() ? 6
-                            : i == HotKettleItems.ELIXIR.get() ? 7 : 0;
+                    int pouring = kettleType(i);
 
                     boolean success = false;
                     BlockState kettleBlockState = context.getWorld().getBlockState(context.getBlockPos());
