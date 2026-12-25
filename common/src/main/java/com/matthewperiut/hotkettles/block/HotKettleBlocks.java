@@ -9,6 +9,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.material.PushReaction;
 
 import static com.matthewperiut.hotkettles.HotKettles.MOD_ID;
 
@@ -43,7 +44,8 @@ public class HotKettleBlocks {
     }
 
     private static Block mug(String name, int light) {
-        return register(name, MugBlock::new, light > 0 ? small().lightLevel(state -> light) : small());
+        BlockBehaviour.Properties mug = small().pushReaction(PushReaction.POPPED);
+        return register(name, MugBlock::new, light > 0 ? mug.lightLevel(state -> light) : mug);
     }
 
     private static Block cake(String name, int heal, boolean extinguish) {
