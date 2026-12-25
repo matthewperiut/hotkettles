@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "X": {
+      "item": "minecraft:milk_bucket"
+    },
+    "Y": {
+      "item": "minecraft:gold_block"
+    },
+    "Z": {
+      "item": "minecraft:sugar"
+    },
+    "C": {
+      "item": "minecraft:egg"
+    },
+    "V": {
+      "item": "minecraft:wheat"
+    }
+  },
+  "pattern": [
+    "XYX",
+    "ZCZ",
+    "VVV"
+  ],
+  "result": {
+    "item": "hotkettles:golden_cake",
+    "count": 1
+  }
+}

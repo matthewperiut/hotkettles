@@ -1,6 +1,7 @@
 {
   "values": [
     "hotkettles:kettle",
+    "hotkettles:elixir_kettle",
     "hotkettles:apple_kettle",
     "hotkettles:bitter_kettle",
     "hotkettles:lava_kettle",

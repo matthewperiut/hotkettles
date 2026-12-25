@@ -73,4 +73,7 @@ public static final FoodComponent HOT_DRINK           = (new FoodComponent.Build
     public static void init() {
 
     }
+    public static final FoodComponent TOXIC_SLUDGE = (new FoodComponent.Builder()).hunger(0).saturationModifier(1.F).alwaysEdible().build();
+    public static final FoodComponent ELIXIR = (new FoodComponent.Builder()).hunger(0).saturationModifier(1.F).alwaysEdible().build();
+    public static final FoodComponent ANGELIC_ELIXIR = (new FoodComponent.Builder()).hunger(0).saturationModifier(1.F).alwaysEdible().build();
 }

@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "hotkettles:lava_kettle"
+    }
+  ],
+  "result": {
+    "item": "hotkettles:kettle",
+    "count": 1
+  }
+}

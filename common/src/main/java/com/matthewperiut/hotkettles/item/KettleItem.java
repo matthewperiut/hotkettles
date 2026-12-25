@@ -59,7 +59,7 @@ public class KettleItem extends BlockItem {
         NbtCompound nbt = stack.getNbt();
         if (nbt != null && nbt.contains("liquidLevel")) {
             int liquidLevel = nbt.getInt("liquidLevel");
-            return liquidLevel != 5;
+            return kettle_type != 0 && liquidLevel != 5;
         }
         return false;
     }

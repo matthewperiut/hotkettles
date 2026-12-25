@@ -1,0 +1,7 @@
+{
+  "parent": "hotkettles:block/template_filled_cup_model",
+  "textures": {
+    "drink": "hotkettles:block/angelic_elixir"
+  },
+  "render_type": "minecraft:cutout"
+}

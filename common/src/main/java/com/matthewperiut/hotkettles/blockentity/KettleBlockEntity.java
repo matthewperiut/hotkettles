@@ -115,6 +115,8 @@ public class KettleBlockEntity extends BlockEntity {
                 }
             case 6:
                 return new ItemStack(HotKettleItems.CUP_OF_LAVA.get());
+            case 7:
+                return new ItemStack(HotKettleItems.ELIXIR.get());
         }
 
         return null;

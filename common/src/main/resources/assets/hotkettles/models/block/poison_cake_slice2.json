@@ -1,0 +1,11 @@
+{
+  "parent": "minecraft:block/cake_slice2",
+  "textures": {
+    "particle": "minecraft:block/cake_side",
+    "bottom": "minecraft:block/cake_bottom",
+    "top": "minecraft:block/cake_top",
+    "side": "minecraft:block/cake_side",
+    "inside": "hotkettles:block/poison_cake_inside"
+  },
+  "render_type": "minecraft:cutout"
+}

@@ -29,5 +29,12 @@ public class HotKettlesFabricClient implements ClientModInitializer {
         BlockRenderLayerMap.INSTANCE.putBlock(HotKettleBlocks.DANDELION_TEA.get(), RenderLayer.getCutout());
         BlockRenderLayerMap.INSTANCE.putBlock(HotKettleBlocks.ROSE_TEA.get(), RenderLayer.getCutout());
         BlockRenderLayerMap.INSTANCE.putBlock(HotKettleBlocks.FAIRY_TEA.get(), RenderLayer.getCutout());
+        BlockRenderLayerMap.INSTANCE.putBlock(HotKettleBlocks.ELIXIR.get(), RenderLayer.getCutout());
+        BlockRenderLayerMap.INSTANCE.putBlock(HotKettleBlocks.ANGELIC_ELIXIR.get(), RenderLayer.getCutout());
+        BlockRenderLayerMap.INSTANCE.putBlock(HotKettleBlocks.TOXIC_SLUDGE.get(), RenderLayer.getCutout());
+        BlockRenderLayerMap.INSTANCE.putBlock(HotKettleBlocks.APPLE_CAKE.get(), RenderLayer.getCutout());
+        BlockRenderLayerMap.INSTANCE.putBlock(HotKettleBlocks.CHOCOLATE_CAKE.get(), RenderLayer.getCutout());
+        BlockRenderLayerMap.INSTANCE.putBlock(HotKettleBlocks.GOLDEN_CAKE.get(), RenderLayer.getCutout());
+        BlockRenderLayerMap.INSTANCE.putBlock(HotKettleBlocks.POISON_CAKE.get(), RenderLayer.getCutout());
     }
 }

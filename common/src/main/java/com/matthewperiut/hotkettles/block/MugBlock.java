@@ -1,14 +1,20 @@
 package com.matthewperiut.hotkettles.block;
 
 import com.matthewperiut.hotkettles.item.HotKettleItems;
+import com.matthewperiut.hotkettles.item.MugItem;
 import net.minecraft.block.*;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemPlacementContext;
 import net.minecraft.item.ItemStack;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.state.StateManager;
 import net.minecraft.state.property.BooleanProperty;
 import net.minecraft.state.property.Property;
+import net.minecraft.util.ActionResult;
+import net.minecraft.util.Hand;
+import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.world.BlockView;
@@ -48,25 +54,38 @@ public class MugBlock extends Block {
     public VoxelShape getOutlineShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
         return SHAPE;
     }
-    @Override
-    public void onBreak(World world, BlockPos pos, BlockState state, PlayerEntity player) {
+
+    /** Several items share one block (cold and hot), so asItem() can't tell them apart. */
+    private static Item drinkItem(BlockState state) {
+        Block block = state.getBlock();
         boolean hot = state.get(HOT);
-        ItemStack stack = new ItemStack(state.getBlock().asItem());
-        if (!hot) {
-            if (stack.getItem().equals(HotKettleItems.HOT_WATER.get())) {
-                stack = new ItemStack(HotKettleItems.CUP_OF_WATER.get());
-            }
-            if (stack.getItem().equals(HotKettleItems.HOT_CIDER.get())) {
-                stack = new ItemStack(HotKettleItems.APPLE_CIDER.get());
-            }
-            if (stack.getItem().equals(HotKettleItems.HOT_COCOA.get())) {
-                stack = new ItemStack(HotKettleItems.BITTER_WATER.get());
-            }
-            if (stack.getItem().equals(HotKettleItems.STEAMED_MILK.get())) {
-                stack = new ItemStack(HotKettleItems.CUP_OF_MILK.get());
-            }
+        if (block == HotKettleBlocks.APPLE_CIDER.get()) return (hot ? HotKettleItems.HOT_CIDER : HotKettleItems.APPLE_CIDER).get();
+        if (block == HotKettleBlocks.BITTER_WATER.get()) return (hot ? HotKettleItems.HOT_COCOA : HotKettleItems.BITTER_WATER).get();
+        if (block == HotKettleBlocks.CUP_OF_MILK.get()) return (hot ? HotKettleItems.STEAMED_MILK : HotKettleItems.CUP_OF_MILK).get();
+        if (block == HotKettleBlocks.CUP_OF_WATER.get()) return (hot ? HotKettleItems.HOT_WATER : HotKettleItems.CUP_OF_WATER).get();
+        return block.asItem();
+    }
+
+    @Override
+    public ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
+        if (!(drinkItem(state) instanceof MugItem mug)) {
+            return ActionResult.PASS;
         }
-        world.spawnEntity(new ItemEntity(world, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, stack));
-        super.onBreak(world, pos, state, player);
+        if (!world.isClient()) {
+            mug.drink(new ItemStack(mug), world, player);
+            world.setBlockState(pos, HotKettleBlocks.EMPTY_MUG.get().getDefaultState().with(UPSIDE_DOWN, false));
+        }
+        return ActionResult.SUCCESS;
+    }
+
+    @Override
+    public ItemStack getPickStack(BlockView world, BlockPos pos, BlockState state) {
+        return new ItemStack(drinkItem(state));
+    }
+
+    @Override
+    public void onStacksDropped(BlockState state, ServerWorld world, BlockPos pos, ItemStack tool, boolean dropExperience) {
+        world.spawnEntity(new ItemEntity(world, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, new ItemStack(drinkItem(state))));
+        super.onStacksDropped(state, world, pos, tool, dropExperience);
     }
 }
