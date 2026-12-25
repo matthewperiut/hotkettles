@@ -50,7 +50,10 @@ public class EmptyMugItem extends BlockItem {
 
     @Override
     public InteractionResult use(Level world, Player user, InteractionHand hand) {
-        return milkCow(world, user, hand) || fillFromWater(world, user, hand) ? InteractionResult.SUCCESS : super.use(world, user, hand);
+        // the new stack has to be handed back, or vanilla puts the used-up mug back over it
+        return milkCow(world, user, hand) || fillFromWater(world, user, hand)
+                ? InteractionResult.SUCCESS.heldItemTransformedTo(user.getItemInHand(hand))
+                : super.use(world, user, hand);
     }
 
     // not interactLivingEntity: vanilla empties the hand after it once the last mug is used up, eating the milk
